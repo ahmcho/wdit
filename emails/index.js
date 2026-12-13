@@ -1,8 +1,10 @@
 const sgMail = require('@sendgrid/mail');
 sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
+const send = (message) => sgMail.send(message).catch((error) => console.error('Email failed:', error.message));
+
 const sendWelcomeEmail = (email, name) => {
-    sgMail.send({
+    send({
         to: email,
         from: 'wdit@ahmcho.com',
         subject: 'WhereDidITravel - Thanks for joining!',
@@ -11,7 +13,7 @@ const sendWelcomeEmail = (email, name) => {
 }
 
 const sendCancellationEmail = (email,name) => {
-    sgMail.send({
+    send({
         to: email,
         from: 'wdit@ahmcho.com',
         subject: 'WhereDidITravel - We\'re sorry you\'re leaving us :(',
@@ -20,7 +22,7 @@ const sendCancellationEmail = (email,name) => {
 }
 
 const sendResetPasswordEmail = (email, host, token) => {
-    sgMail.send({
+    send({
         to: email,
         from: 'wdit@ahmcho.com',
         subject: 'WhereDidITravel - Forgot password / Reset',
@@ -35,7 +37,7 @@ const sendResetPasswordEmail = (email, host, token) => {
 }
 
 const sendPasswordChangedEmail = (email) => {
-    sgMail.send({
+    send({
         to: email,
         from: 'wdit@ahmcho.com',
         subject: 'WhereDidITravel - Password Changed',
