@@ -1,12 +1,17 @@
-const sgMail = require('@sendgrid/mail');
-sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+const nodemailer = require('nodemailer');
 
-const send = (message) => sgMail.send(message).catch((error) => console.error('Email failed:', error.message));
+const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST || 'smtp.yandex.com',
+    port: Number(process.env.SMTP_PORT || 465),
+    secure: true,
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+});
+
+const send = (message) => transporter.sendMail({ from: process.env.SMTP_USER, ...message }).catch((error) => console.error('Email failed:', error.message));
 
 const sendWelcomeEmail = (email, name) => {
     send({
         to: email,
-        from: 'wdit@ahmcho.com',
         subject: 'WhereDidITravel - Thanks for joining!',
         text: `Welcome to the app, ${name}.`
     })
@@ -15,7 +20,6 @@ const sendWelcomeEmail = (email, name) => {
 const sendCancellationEmail = (email,name) => {
     send({
         to: email,
-        from: 'wdit@ahmcho.com',
         subject: 'WhereDidITravel - We\'re sorry you\'re leaving us :(',
         text: `Hey,${name}, it sucks that we have to split our paths. Let us know which feature is missing.`
     })
@@ -24,7 +28,6 @@ const sendCancellationEmail = (email,name) => {
 const sendResetPasswordEmail = (email, host, token) => {
     send({
         to: email,
-        from: 'wdit@ahmcho.com',
         subject: 'WhereDidITravel - Forgot password / Reset',
         text: `You are receiving this because you (or someone else)
 		  have requested the reset of the password for your account.
@@ -39,7 +42,6 @@ const sendResetPasswordEmail = (email, host, token) => {
 const sendPasswordChangedEmail = (email) => {
     send({
         to: email,
-        from: 'wdit@ahmcho.com',
         subject: 'WhereDidITravel - Password Changed',
         text: `Hello,
 		  This email is to confirm that the password for your account has just been changed.
